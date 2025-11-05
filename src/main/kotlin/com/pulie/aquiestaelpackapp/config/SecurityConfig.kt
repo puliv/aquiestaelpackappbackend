@@ -25,6 +25,9 @@ class SecurityConfig {
                     // ✨ PERMITIR ACCESO: Hacer público el endpoint de registro
                     .requestMatchers("/api/entrenadores/registrar").permitAll()
 
+                    // ✨ NUEVO: PERMITIR ACCESO: Hacer público el endpoint de deportistas
+                    .requestMatchers("/api/deportistas").permitAll()
+
                     // Bloquear cualquier otra solicitud (requiere autenticación)
                     .anyRequest().authenticated()
             }
@@ -41,5 +44,3 @@ class SecurityConfig {
         return BCryptPasswordEncoder()
     }
 }
-
-
