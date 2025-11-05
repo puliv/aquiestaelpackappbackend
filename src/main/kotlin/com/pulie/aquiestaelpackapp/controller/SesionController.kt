@@ -31,7 +31,7 @@ class SesionController(
             tipo = sesionGuardada.tipo,
             descripcion = sesionGuardada.descripcion,
             duracion = sesionGuardada.duracion,
-            idsDeportistas = sesionGuardada.listaDeportistas.mapNotNull { it.id }.toSet()
+            idsDeportistas = sesionGuardada.asistentes.mapNotNull { it.id }.toSet()
         )
 
         return ResponseEntity
@@ -57,7 +57,7 @@ class SesionController(
                 tipo = sesion.tipo,
                 descripcion = sesion.descripcion,
                 duracion = sesion.duracion,
-                idsDeportistas = sesion.listaDeportistas.mapNotNull { it.id }.toSet()
+                idsDeportistas = sesion.asistentes.mapNotNull { it.id }.toSet()
             )
         }
 

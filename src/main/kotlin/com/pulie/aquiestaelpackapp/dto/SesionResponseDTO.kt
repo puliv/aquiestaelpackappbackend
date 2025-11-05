@@ -1,6 +1,6 @@
 package com.pulie.aquiestaelpackapp.dto
 
-import java.time.Instant
+import java.time.LocalDateTime
 
 /**
  * DTO de salida para devolver los detalles de una Sesión de Entrenamiento al cliente.
@@ -8,13 +8,12 @@ import java.time.Instant
  */
 data class SesionResponseDTO(
     val id: Int?,
-    val fecha: Instant,
+    val fecha: LocalDateTime,
     val cancha: String,
     val titulo: String,
     val tipo: String,
     val descripcion: String,
     val duracion: Int,
-
-    // Simplificamos la respuesta enviando solo los IDs
+    // Lista de IDs de Deportistas asistentes
     val idsDeportistas: Set<Int>
 )

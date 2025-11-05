@@ -1,14 +1,15 @@
 package com.pulie.aquiestaelpackapp.service
 
+import com.pulie.aquiestaelpackapp.dto.EntrenadorRegistroDTO
+import com.pulie.aquiestaelpackapp.dto.EntrenadorResponseDTO
+import com.pulie.aquiestaelpackapp.dto.LoginDTO
 import com.pulie.aquiestaelpackapp.model.Entrenador
 import com.pulie.aquiestaelpackapp.repository.EntrenadorRepository
-import org.springframework.stereotype.Service
-import com.pulie.aquiestaelpackapp.dto.EntrenadorRegistroDTO
-import com.pulie.aquiestaelpackapp.dto.LoginDTO
-import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.security.crypto.password.PasswordEncoder
-import org.springframework.transaction.annotation.Transactional
-
+import org.springframework.stereotype.Service
+import org.springframework.web.server.ResponseStatusException
+import org.springframework.http.HttpStatus
+import kotlin.Int
 
 @Service
 class EntrenadorService(
@@ -16,12 +17,19 @@ class EntrenadorService(
     private val passwordEncoder: PasswordEncoder
 ) {
 
-    @Transactional
-    fun registrarEntrenador(dto: EntrenadorRegistroDTO): Entrenador {
-        if (entrenadorRepository.findByRutAndDv(dto.rut, dto.dv) != null) {
-            throw IllegalArgumentException("Entrenador ya está registrado.")
+    /**
+     * Registra un nuevo entrenador, hashea la contraseña y la guarda en la base de datos.
+     */
+    fun registrarEntrenador(dto: EntrenadorRegistroDTO): EntrenadorResponseDTO {
+        // 1. Verificar si el email ya existe
+        if (entrenadorRepository.findByEmail(dto.email) != null) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "El email ya está registrado.")
         }
-        val hashedPassword = passwordEncoder.encode(dto.contrasena)
+
+        // 2. Crear y hashear la contraseña
+        val passwordHash = passwordEncoder.encode(dto.contrasena)
+
+        // 3. Crear la entidad
         val nuevoEntrenador = Entrenador(
             nombre = dto.nombre,
             apellidoMaterno = dto.apellidoMaterno,
@@ -29,26 +37,64 @@ class EntrenadorService(
             rut = dto.rut,
             dv = dto.dv,
             email = dto.email,
-            contrasena = hashedPassword,
+            contrasena = passwordHash,
             liga = dto.liga,
             genero = dto.genero
         )
-        return entrenadorRepository.save(nuevoEntrenador)
+
+        // 4. Guardar en la base de datos
+        val entrenadorGuardado = entrenadorRepository.save(nuevoEntrenador)
+
+        // 5. Mapear y devolver DTO de respuesta
+        return EntrenadorResponseDTO(
+            id = entrenadorGuardado.id,
+            nombre = entrenadorGuardado.nombre,
+            apellidoMaterno = entrenadorGuardado.apellidoMaterno,
+            apellidoPaterno = entrenadorGuardado.apellidoPaterno,
+            rut = entrenadorGuardado.rut,
+            dv = entrenadorGuardado.dv,
+            email = entrenadorGuardado.email,
+            liga = entrenadorGuardado.liga,
+            genero = entrenadorGuardado.genero
+        )
     }
 
-    fun login(dto: LoginDTO): Entrenador {
+    /**
+     * Procesa la solicitud de login.
+     * 1. Busca el entrenador por email.
+     * 2. Verifica la contraseña.
+     * 3. Devuelve los datos del entrenador o lanza una excepción.
+     */
+    fun loginEntrenador(dto: LoginDTO): EntrenadorResponseDTO {
         // 1. Buscar entrenador por email
         val entrenador = entrenadorRepository.findByEmail(dto.email)
-            ?: throw BadCredentialsException("Email o contraseña inválida.")
+            ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas: Email o contraseña incorrectos.")
 
-        // 2. Verificar la contraseña
-        val passwordMatches = passwordEncoder.matches(dto.contrasena, entrenador.passwordHash)
+        // 2. Verificar la contraseña hasheada
+        val esContrasenaValida = passwordEncoder.matches(dto.contrasena, entrenador.passwordHash)
 
-        if (!passwordMatches) {
-            throw BadCredentialsException("Email o contraseña inválida.")
+        if (!esContrasenaValida) {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas: Email o contraseña incorrectos.")
         }
 
-        // Si es exitoso, devuelve el objeto Entrenador
-        return entrenador
+        // 3. Login exitoso: Devolver DTO
+        return EntrenadorResponseDTO(
+            id = entrenador.id,
+            nombre = entrenador.nombre,
+            apellidoMaterno = entrenador.apellidoMaterno,
+            apellidoPaterno = entrenador.apellidoPaterno,
+            rut = entrenador.rut,
+            dv = entrenador.dv,
+            email = entrenador.email,
+            liga = entrenador.liga,
+            genero = entrenador.genero
+        )
+    }
+
+    // Método de utilidad para obtener entrenador por ID
+    fun obtenerEntrenadorPorId(id: Int): Entrenador {
+        return entrenadorRepository.findById(id).orElseThrow {
+            ResponseStatusException(HttpStatus.NOT_FOUND, "Entrenador no encontrado con ID: $id")
+        }
     }
 }

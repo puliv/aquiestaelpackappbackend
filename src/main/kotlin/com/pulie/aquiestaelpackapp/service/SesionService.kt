@@ -7,6 +7,8 @@ import com.pulie.aquiestaelpackapp.repository.SesionRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.data.repository.findByIdOrNull // Util para buscar por ID
+import java.time.ZoneId
+import java.time.LocalDateTime
 
 @Service
 class SesionService(
@@ -28,7 +30,8 @@ class SesionService(
 
         // 2. Crear el objeto Sesion
         val nuevaSesion = Sesion(
-            fecha = dto.fecha,
+            // El DTO usa Instant, la entidad usa LocalDateTime. Convertimos usando la zona por defecto.
+            fecha = LocalDateTime.ofInstant(dto.fecha, ZoneId.systemDefault()),
             cancha = dto.cancha,
             titulo = dto.titulo,
             tipo = dto.tipo,
@@ -37,7 +40,8 @@ class SesionService(
         )
 
         // 3. Establecer la relación Many-to-Many
-        nuevaSesion.listaDeportistas = deportistas
+        // CORRECCIÓN: Se usa 'asistentes' para coincidir con el nombre de la propiedad en Sesion.kt
+        nuevaSesion.asistentes = deportistas
 
         // 4. Guardar la Sesión y las relaciones en la base de datos
         return sesionRepository.save(nuevaSesion)
