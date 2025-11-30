@@ -16,10 +16,10 @@ class SesionService(
     private val deportistaRepository: DeportistaRepository
 ) {
     /**
-     * Registra una nueva Sesión de Entrenamiento y asocia a los deportistas por sus IDs.
-     * @param dto El objeto de transferencia de datos con la información de la sesión.
-     * @return La Sesion guardada.
+     * @param dto
+     * @return
      */
+
     @Transactional
     fun crearSesion(dto: SesionRegistroDTO): Sesion {
         // 1. Verificar y obtener los objetos Deportista
@@ -30,7 +30,6 @@ class SesionService(
 
         // 2. Crear el objeto Sesion
         val nuevaSesion = Sesion(
-            // El DTO usa Instant, la entidad usa LocalDateTime. Convertimos usando la zona por defecto.
             fecha = LocalDateTime.ofInstant(dto.fecha, ZoneId.systemDefault()),
             cancha = dto.cancha,
             titulo = dto.titulo,
@@ -39,11 +38,7 @@ class SesionService(
             duracion = dto.duracion
         )
 
-        // 3. Establecer la relación Many-to-Many
-        // CORRECCIÓN: Se usa 'asistentes' para coincidir con el nombre de la propiedad en Sesion.kt
         nuevaSesion.asistentes = deportistas
-
-        // 4. Guardar la Sesión y las relaciones en la base de datos
         return sesionRepository.save(nuevaSesion)
     }
 

@@ -9,7 +9,6 @@ import jakarta.persistence.Id
 class Entrenador(
     var nombre: String,
     var apellidoMaterno: String,
-    var apellidoPaterno: String,
     var rut: String,
     var dv: String,
     var email: String,

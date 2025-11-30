@@ -8,14 +8,11 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
 @RestController
-@RequestMapping("/api/sesiones")
+@RequestMapping("/api/sesion")
 class SesionController(
     private val sesionService: SesionService
 ) {
-    /**
-     * Endpoint para crear una nueva Sesión de Entrenamiento.
-     * URL: POST /api/sesiones
-     */
+
     @PostMapping
     fun crearSesion(
         @RequestBody dto: SesionRegistroDTO,
@@ -41,7 +38,6 @@ class SesionController(
 
     /**
      * Endpoint para obtener todas las Sesiones de Entrenamiento.
-     * URL: GET /api/sesiones
      */
     @GetMapping
     fun obtenerTodasLasSesiones(): ResponseEntity<List<SesionResponseDTO>> {

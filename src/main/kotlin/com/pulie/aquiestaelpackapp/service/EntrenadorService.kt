@@ -33,7 +33,6 @@ class EntrenadorService(
         val nuevoEntrenador = Entrenador(
             nombre = dto.nombre,
             apellidoMaterno = dto.apellidoMaterno,
-            apellidoPaterno = dto.apellidoPaterno,
             rut = dto.rut,
             dv = dto.dv,
             email = dto.email,
@@ -50,7 +49,6 @@ class EntrenadorService(
             id = entrenadorGuardado.id,
             nombre = entrenadorGuardado.nombre,
             apellidoMaterno = entrenadorGuardado.apellidoMaterno,
-            apellidoPaterno = entrenadorGuardado.apellidoPaterno,
             rut = entrenadorGuardado.rut,
             dv = entrenadorGuardado.dv,
             email = entrenadorGuardado.email,
@@ -82,7 +80,6 @@ class EntrenadorService(
             id = entrenador.id,
             nombre = entrenador.nombre,
             apellidoMaterno = entrenador.apellidoMaterno,
-            apellidoPaterno = entrenador.apellidoPaterno,
             rut = entrenador.rut,
             dv = entrenador.dv,
             email = entrenador.email,
