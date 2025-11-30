@@ -1,7 +1,7 @@
 package com.pulie.aquiestaelpackapp.controller
 
 import com.pulie.aquiestaelpackapp.dto.DeportistaResponseDTO
-import com.pulie.aquiestaelpackapp.dto.SesionRegistroDTO
+import com.pulie.aquiestaelpackapp.dto.SesionRequestDTO
 import com.pulie.aquiestaelpackapp.service.DeportistaService
 import com.pulie.aquiestaelpackapp.service.SesionService
 import org.springframework.http.HttpStatus
@@ -33,7 +33,7 @@ class DeportistaController(
      * Recibe el DTO completo de la sesión.
      */
     @PostMapping("/sesion")
-    fun guardarSesion(@RequestBody request: SesionRegistroDTO): ResponseEntity<String> {
+    fun guardarSesion(@RequestBody request: SesionRequestDTO): ResponseEntity<String> {
         return try {
             val sesionGuardada = sesionService.crearSesion(request)
             ResponseEntity.status(HttpStatus.CREATED).body("Sesión de entrenamiento creada exitosamente con ID: ${sesionGuardada.id}. Título: ${sesionGuardada.titulo}. Asistentes: ${sesionGuardada.asistentes.size}")

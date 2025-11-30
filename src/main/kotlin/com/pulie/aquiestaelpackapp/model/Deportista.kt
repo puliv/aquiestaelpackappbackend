@@ -4,13 +4,8 @@ import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
-import jakarta.persistence.Table
 import jakarta.persistence.ManyToMany
 
-/**
- * Entidad Deportista (Athlete/Player)
- * Incluye los campos básicos para un registro y un hash de contraseña para la seguridad.
- */
 @Entity
 class Deportista(
     var nombre: String = "",
@@ -26,10 +21,10 @@ class Deportista(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Int? = null
 
-    // Constructor secundario sin argumentos requerido por JPA
-    constructor() : this("", "", "", "", "", "", "")
+    @ManyToMany(mappedBy = "asistentes")
+    var sesiones: MutableSet<Sesion> = mutableSetOf()
 
-    // La relación ManyToMany con Sesion se implementará cuando la entidad Sesion esté disponible.
-    // @ManyToMany(mappedBy = "asistentes")
-    // var sesiones: MutableSet<Sesion> = HashSet()
+    constructor() : this(
+        "", "", "", "", "", "", "", false
+    )
 }

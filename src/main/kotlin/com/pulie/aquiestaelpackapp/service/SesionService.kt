@@ -1,59 +1,79 @@
 package com.pulie.aquiestaelpackapp.service
 
-import com.pulie.aquiestaelpackapp.dto.SesionRegistroDTO
+import com.pulie.aquiestaelpackapp.dto.DeportistaResponseDTO
+import com.pulie.aquiestaelpackapp.dto.SesionRequestDTO
+import com.pulie.aquiestaelpackapp.dto.SesionResponseDTO
 import com.pulie.aquiestaelpackapp.model.Sesion
 import com.pulie.aquiestaelpackapp.repository.DeportistaRepository
 import com.pulie.aquiestaelpackapp.repository.SesionRepository
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
-import org.springframework.data.repository.findByIdOrNull // Util para buscar por ID
-import java.time.ZoneId
-import java.time.LocalDateTime
 
 @Service
 class SesionService(
     private val sesionRepository: SesionRepository,
     private val deportistaRepository: DeportistaRepository
 ) {
-    /**
-     * @param dto
-     * @return
-     */
-
-    @Transactional
-    fun crearSesion(dto: SesionRegistroDTO): Sesion {
-        // 1. Verificar y obtener los objetos Deportista
-        val deportistas = dto.idsDeportistas.map { id ->
-            deportistaRepository.findByIdOrNull(id)
-                ?: throw IllegalArgumentException("Deportista con ID $id no encontrado.")
-        }.toMutableSet()
-
-        // 2. Crear el objeto Sesion
-        val nuevaSesion = Sesion(
-            fecha = LocalDateTime.ofInstant(dto.fecha, ZoneId.systemDefault()),
+    fun crearSesion(dto: SesionRequestDTO): SesionResponseDTO {
+        // Recupera los deportistas por ID
+        val deportistas = deportistaRepository.findAllById(dto.asistentes)
+        val sesion = Sesion(
+            fecha = dto.fecha,
             cancha = dto.cancha,
             titulo = dto.titulo,
             tipo = dto.tipo,
             descripcion = dto.descripcion,
-            duracion = dto.duracion
+            duracion = dto.duracion,
+            asistentes = deportistas.toMutableSet()
         )
-
-        nuevaSesion.asistentes = deportistas
-        return sesionRepository.save(nuevaSesion)
+        val guardada = sesionRepository.save(sesion)
+        return SesionResponseDTO(
+            id = guardada.id,
+            fecha = guardada.fecha,
+            cancha = guardada.cancha,
+            titulo = guardada.titulo,
+            tipo = guardada.tipo,
+            descripcion = guardada.descripcion,
+            duracion = guardada.duracion,
+            asistentes = guardada.asistentes.map {
+                DeportistaResponseDTO(
+                    id = it.id,
+                    nombre = it.nombre,
+                    apellidoMaterno = it.apellidoMaterno,
+                    apellidoPaterno = it.apellidoPaterno,
+                    rut = it.rut,
+                    dv = it.dv,
+                    nivel = it.nivel,
+                    equipo = it.equipo,
+                    presente = it.presente,
+                )
+            }.toSet()
+        )
+    }
+    fun obtenerTodasLasSesiones(): List<SesionResponseDTO> {
+        return sesionRepository.findAll().map { sesion ->
+            SesionResponseDTO(
+                id = sesion.id,
+                fecha = sesion.fecha,
+                cancha = sesion.cancha,
+                titulo = sesion.titulo,
+                tipo = sesion.tipo,
+                descripcion = sesion.descripcion,
+                duracion = sesion.duracion,
+                asistentes = sesion.asistentes.map {
+                    DeportistaResponseDTO(
+                        id = it.id,
+                        nombre = it.nombre,
+                        apellidoMaterno = it.apellidoMaterno,
+                        apellidoPaterno = it.apellidoPaterno,
+                        rut = it.rut,
+                        dv = it.dv,
+                        nivel = it.nivel,
+                        equipo = it.equipo,
+                        presente = it.presente
+                    )
+                }.toSet()
+            )
+        }
     }
 
-    /**
-     * Obtiene una sesión por su ID.
-     */
-    fun obtenerSesionPorId(id: Int): Sesion {
-        return sesionRepository.findByIdOrNull(id)
-            ?: throw NoSuchElementException("Sesión con ID $id no encontrada.")
-    }
-
-    /**
-     * Obtiene todas las sesiones registradas.
-     */
-    fun obtenerTodasLasSesiones(): List<Sesion> {
-        return sesionRepository.findAll()
-    }
 }

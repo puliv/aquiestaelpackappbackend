@@ -1,5 +1,6 @@
 package com.pulie.aquiestaelpackapp.dto
 
+
 data class DeportistaResponseDTO(
     val id: Int?,
     val nombre: String,
