@@ -36,7 +36,7 @@ class DeportistaController(
     fun guardarSesion(@RequestBody request: SesionRequestDTO): ResponseEntity<String> {
         return try {
             val sesionGuardada = sesionService.crearSesion(request)
-            ResponseEntity.status(HttpStatus.CREATED).body("Sesión de entrenamiento creada exitosamente con ID: ${sesionGuardada.id}. Título: ${sesionGuardada.titulo}. Asistentes: ${sesionGuardada.asistentes.size}")
+            ResponseEntity.status(HttpStatus.CREATED).body("Sesión de entrenamiento creada exitosamente con ID: ${sesionGuardada.id}. Asistentes: ${sesionGuardada.asistentes.size}")
         } catch (e: IllegalArgumentException) {
             // Error si algún deportista no es encontrado o la lógica del DTO falla
             ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.message)

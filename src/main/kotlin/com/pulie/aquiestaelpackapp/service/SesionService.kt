@@ -6,7 +6,9 @@ import com.pulie.aquiestaelpackapp.dto.SesionResponseDTO
 import com.pulie.aquiestaelpackapp.model.Sesion
 import com.pulie.aquiestaelpackapp.repository.DeportistaRepository
 import com.pulie.aquiestaelpackapp.repository.SesionRepository
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+
 
 @Service
 class SesionService(
@@ -19,7 +21,6 @@ class SesionService(
         val sesion = Sesion(
             fecha = dto.fecha,
             cancha = dto.cancha,
-            titulo = dto.titulo,
             tipo = dto.tipo,
             descripcion = dto.descripcion,
             duracion = dto.duracion,
@@ -30,7 +31,6 @@ class SesionService(
             id = guardada.id,
             fecha = guardada.fecha,
             cancha = guardada.cancha,
-            titulo = guardada.titulo,
             tipo = guardada.tipo,
             descripcion = guardada.descripcion,
             duracion = guardada.duracion,
@@ -55,7 +55,6 @@ class SesionService(
                 id = sesion.id,
                 fecha = sesion.fecha,
                 cancha = sesion.cancha,
-                titulo = sesion.titulo,
                 tipo = sesion.tipo,
                 descripcion = sesion.descripcion,
                 duracion = sesion.duracion,
@@ -75,5 +74,4 @@ class SesionService(
             )
         }
     }
-
 }
