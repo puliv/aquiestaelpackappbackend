@@ -44,8 +44,7 @@ class SecurityConfig {
         http
             .csrf { it.disable() }
             .authorizeHttpRequests {
-                it.anyRequest().permitAll()   // 🔥 PERMITE TODO
-            }
+                it.anyRequest().permitAll()              }
             .httpBasic { }
 
         return http.build()

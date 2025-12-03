@@ -2,6 +2,7 @@ package com.pulie.aquiestaelpackapp.dto
 
 
 data class SesionRequestDTO(
+    val id: Int,
     val fecha: String,
     val cancha: String,
     val tipo: String,

@@ -6,7 +6,7 @@ import com.pulie.aquiestaelpackapp.dto.SesionResponseDTO
 import com.pulie.aquiestaelpackapp.model.Sesion
 import com.pulie.aquiestaelpackapp.repository.DeportistaRepository
 import com.pulie.aquiestaelpackapp.repository.SesionRepository
-import jakarta.transaction.Transactional
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 
 
@@ -15,8 +15,31 @@ class SesionService(
     private val sesionRepository: SesionRepository,
     private val deportistaRepository: DeportistaRepository
 ) {
+    private fun mapToSesionResponseDTO(sesion: Sesion): SesionResponseDTO {
+        return SesionResponseDTO(
+            id = sesion.id,
+            fecha = sesion.fecha,
+            cancha = sesion.cancha,
+            tipo = sesion.tipo,
+            descripcion = sesion.descripcion,
+            duracion = sesion.duracion,
+            asistentes = sesion.asistentes.map {
+                DeportistaResponseDTO(
+                    id = it.id,
+                    nombre = it.nombre,
+                    apellidoMaterno = it.apellidoMaterno,
+                    apellidoPaterno = it.apellidoPaterno,
+                    rut = it.rut,
+                    dv = it.dv,
+                    nivel = it.nivel,
+                    equipo = it.equipo,
+                    presente = it.presente
+                )
+            }.toSet()
+        )
+    }
+
     fun crearSesion(dto: SesionRequestDTO): SesionResponseDTO {
-        // Recupera los deportistas por ID
         val deportistas = deportistaRepository.findAllById(dto.asistentes)
         val sesion = Sesion(
             fecha = dto.fecha,
@@ -27,51 +50,19 @@ class SesionService(
             asistentes = deportistas.toMutableSet()
         )
         val guardada = sesionRepository.save(sesion)
-        return SesionResponseDTO(
-            id = guardada.id,
-            fecha = guardada.fecha,
-            cancha = guardada.cancha,
-            tipo = guardada.tipo,
-            descripcion = guardada.descripcion,
-            duracion = guardada.duracion,
-            asistentes = guardada.asistentes.map {
-                DeportistaResponseDTO(
-                    id = it.id,
-                    nombre = it.nombre,
-                    apellidoMaterno = it.apellidoMaterno,
-                    apellidoPaterno = it.apellidoPaterno,
-                    rut = it.rut,
-                    dv = it.dv,
-                    nivel = it.nivel,
-                    equipo = it.equipo,
-                    presente = it.presente,
-                )
-            }.toSet()
-        )
+        return mapToSesionResponseDTO(guardada)
     }
+
     fun obtenerTodasLasSesiones(): List<SesionResponseDTO> {
         return sesionRepository.findAll().map { sesion ->
-            SesionResponseDTO(
-                id = sesion.id,
-                fecha = sesion.fecha,
-                cancha = sesion.cancha,
-                tipo = sesion.tipo,
-                descripcion = sesion.descripcion,
-                duracion = sesion.duracion,
-                asistentes = sesion.asistentes.map {
-                    DeportistaResponseDTO(
-                        id = it.id,
-                        nombre = it.nombre,
-                        apellidoMaterno = it.apellidoMaterno,
-                        apellidoPaterno = it.apellidoPaterno,
-                        rut = it.rut,
-                        dv = it.dv,
-                        nivel = it.nivel,
-                        equipo = it.equipo,
-                        presente = it.presente
-                    )
-                }.toSet()
-            )
+            mapToSesionResponseDTO(sesion)
         }
+    }
+
+    fun obtenerSesionPorId(id: Int): SesionResponseDTO? {
+        val sesion = sesionRepository.findByIdOrNull(id)
+            ?: return null
+
+        return mapToSesionResponseDTO(sesion)
     }
 }
